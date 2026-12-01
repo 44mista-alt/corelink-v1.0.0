@@ -1,0 +1,15 @@
+name = "corelink"
+main = "index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+DEFAULT_MODEL = "openai/gpt-6-astra"
+NONSTREAM_TIMEOUT = "300"
+HEARTBEAT_INTERVAL = "15"
+HEARTBEAT_DELAY = "10"
+
+# Secrets (do not put them here):
+#   npx wrangler secret put SVC_TOKEN
+#   npx wrangler secret put UPSTREAM_URL
+#   npx wrangler secret put UPSTREAM_KEY
