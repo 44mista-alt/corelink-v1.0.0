@@ -20,7 +20,8 @@ client = OpenAI(base_url="https://你的域名/v1", api_key=SVC_TOKEN)
 
 1. 把 `src/lib/relay/` 和 `src/routes/` 下的文件按相同路径放进项目（`src/routes/healthz.ts`、
    `src/routes/v1/chat/completions.ts`、`src/routes/v1/models.ts`、`src/routes/v1/status.ts`）。
-2. 在 Secrets 里添加 `SVC_TOKEN`、`UPSTREAM_URL`、`UPSTREAM_KEY`（其他可选项见 `.env.example`）。
+2. 确认项目已开启 Lovable Cloud / AI（平台会自动注入 `LOVABLE_API_KEY`），然后在 Secrets 里**只添加 `SVC_TOKEN`**（你自己生成的长随机字符串）。
+   上游默认就是平台自带的 AI 接口，不需要填 URL 或上游 key。
 3. 重新构建。无需安装任何 npm 包；路由写法与项目原有的 `createFileRoute(...).server.handlers` 一致。
 
 > `test/`、`worker/`、`tsconfig.json`、`package.json` 只用于独立测试/部署，不要拷进 Lovable 项目。
@@ -30,8 +31,7 @@ client = OpenAI(base_url="https://你的域名/v1", api_key=SVC_TOKEN)
 ```bash
 npm i -D wrangler
 npx wrangler secret put SVC_TOKEN --config worker/wrangler.toml
-npx wrangler secret put UPSTREAM_URL --config worker/wrangler.toml
-npx wrangler secret put UPSTREAM_KEY --config worker/wrangler.toml
+npx wrangler secret put UPSTREAM_KEY --config worker/wrangler.toml   # Worker 环境没有平台自动注入的 key，需要手动设置
 npm run worker:deploy
 ```
 

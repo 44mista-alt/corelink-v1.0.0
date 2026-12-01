@@ -35,6 +35,15 @@ const sse = (text: string) => {
   return { data: lines.filter((l) => l.startsWith("data: ")).map((l) => l.slice(6)), comments: lines.filter((l) => l.startsWith(":")).length };
 };
 
+test("only SVC_TOKEN needed: platform key + default URL", async () => {
+  const { loadConfig } = await import("../src/lib/relay/config.server");
+  const c = loadConfig({ SVC_TOKEN: TOK, LOVABLE_API_KEY: "pk" });
+  assert.deepEqual(c.errors, []);
+  assert.equal(c.upstreamKey, "pk");
+  assert.equal(c.upstreamUrl, "https://ai.gateway.lovable.dev/v1");
+  assert.equal(loadConfig({ SVC_TOKEN: TOK }).errors.length, 1);
+});
+
 test("auth: 401 OpenAI-shaped; config missing → 500", async () => {
   const r = await chat({}, env(), "wrong-token-0123456789abcdef");
   assert.equal(r.status, 401);

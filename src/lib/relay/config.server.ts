@@ -39,6 +39,11 @@ export interface Config {
 
 export const MIN_TOKEN_LEN = 24;
 
+// Platform defaults: the built-in AI endpoint and the key the platform injects automatically.
+// Override with UPSTREAM_URL / UPSTREAM_KEY only if you want a different upstream.
+const DEFAULT_UPSTREAM_URL = "https://ai.gateway.lovable.dev/v1";
+const PLATFORM_KEY_ENV = "LOVABLE_API_KEY";
+
 export function loadConfig(env: Env): Config {
   const errors: string[] = [];
   const str = (k: string, d = "") => (env[k] ?? "").trim() || d;
@@ -72,8 +77,9 @@ export function loadConfig(env: Env): Config {
     return ms;
   };
 
-  const upstreamUrl = str("UPSTREAM_URL").replace(/\/+$/, "");
-  const upstreamKey = str("UPSTREAM_KEY");
+  // Only SVC_TOKEN is required; upstream URL and key default to the platform-provided ones.
+  const upstreamUrl = str("UPSTREAM_URL", DEFAULT_UPSTREAM_URL).replace(/\/+$/, "");
+  const upstreamKey = str("UPSTREAM_KEY") || str(PLATFORM_KEY_ENV);
   const mode = str("ANTHROPIC_MODE", "messages").toLowerCase();
   const level = str("LOG_LEVEL", "info").toLowerCase();
 
@@ -109,7 +115,7 @@ export function loadConfig(env: Env): Config {
   if (cfg.tokens.some((t) => t.length < MIN_TOKEN_LEN)) errors.push(`SVC_TOKEN: each token must be at least ${MIN_TOKEN_LEN} characters`);
   if (!cfg.upstreamUrl) errors.push("UPSTREAM_URL is required");
   else if (!/^https?:\/\//.test(cfg.upstreamUrl)) errors.push("UPSTREAM_URL must start with http:// or https://");
-  if (!cfg.upstreamKey) errors.push("UPSTREAM_KEY is required");
+  if (!cfg.upstreamKey) errors.push("upstream key missing: enable Lovable Cloud/AI so LOVABLE_API_KEY is injected, or set UPSTREAM_KEY");
   if (cfg.tokenHeader && !/^[A-Za-z0-9-]{1,64}$/.test(cfg.tokenHeader)) errors.push("TOKEN_HEADER: invalid header name");
   if (cfg.defaultMaxTokens <= 0) errors.push("DEFAULT_MAX_TOKENS must be > 0");
   if (cfg.maxRetries < 0 || cfg.maxRetries > 10) errors.push("UPSTREAM_MAX_RETRIES must be between 0 and 10");
